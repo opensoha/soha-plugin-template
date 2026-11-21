@@ -1,0 +1,14 @@
+{
+  "id": "example.my-plugin",
+  "name": "My Soha Plugin",
+  "version": "0.1.0",
+  "publisher": "example",
+  "type": "skill-pack",
+  "description": "Describe the plugin and the extensions it registers.",
+  "runtime": { "mode": "manifest-only" },
+  "extensionPoints": {
+    "ai": {
+      "skillPacks": [{ "id": "my-skill-pack", "label": "My Soha Plugin" }]
+    }
+  }
+}
