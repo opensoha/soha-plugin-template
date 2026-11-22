@@ -1,0 +1,7 @@
+{
+  "name": "soha-plugin-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": { "@opensoha/plugin-ui-sdk": "0.1.0-rc.1" }
+}

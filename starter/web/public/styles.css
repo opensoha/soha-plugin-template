@@ -1,0 +1,38 @@
+:root {
+  font: 1rem/1.5 system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+}
+
+main {
+  max-inline-size: 40rem;
+  padding: 1.25rem;
+}
+
+h1 {
+  margin-block: 0 1rem;
+  font-size: 1.25rem;
+}
+
+button {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+button[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: wait;
+}
