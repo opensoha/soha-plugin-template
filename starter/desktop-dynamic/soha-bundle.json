@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "soha-desktop-bundle/v1",
+  "pluginId": "example.my-plugin",
+  "version": "0.1.0",
+  "bundleMode": "dynamic",
+  "webEntry": "web/index.html",
+  "targets": ["macos", "windows", "linux"],
+  "hotMount": true
+}

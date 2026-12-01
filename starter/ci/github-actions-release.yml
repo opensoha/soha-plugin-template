@@ -1,0 +1,77 @@
+name: Build and attest plugin release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      SOHA_REPOSITORY_URL: ${{ vars.SOHA_REPOSITORY_URL || format('{0}/{1}', github.server_url, github.repository) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install release tools
+        run: python3 -m pip install -r requirements.txt
+      - name: Install component dependencies
+        run: |
+          if [ -f backend/go.mod ]; then (cd backend && GOWORK=off go mod download); fi
+          if [ -f web/package.json ]; then (cd web && npm ci --ignore-scripts); fi
+      - name: Build every declared target
+        run: |
+          args=()
+          if [ -d backend ]; then
+            args+=(--platform linux/amd64 --platform linux/arm64 --platform darwin/arm64 --platform windows/amd64)
+          fi
+          if [ -d desktop ]; then
+            args+=(--desktop-platform macos/arm64 --desktop-platform windows/amd64 --desktop-platform linux/amd64)
+          fi
+          python3 plugin.py build "${args[@]}"
+      - name: Require the build to reproduce the committed manifest
+        run: |
+          if ! git diff --exit-code -- plugin.manifest.json; then
+            echo "::error::plugin.manifest.json is stale; build and commit it before tagging this release"
+            exit 1
+          fi
+          echo "SOHA_RELEASE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Sign the release attestation
+        env:
+          SOHA_PLUGIN_PRIVATE_KEY: ${{ secrets.SOHA_PLUGIN_PRIVATE_KEY }}
+        run: |
+          test -n "$SOHA_PLUGIN_PRIVATE_KEY"
+          key="$RUNNER_TEMP/soha-plugin-private.pem"
+          printf '%s\n' "$SOHA_PLUGIN_PRIVATE_KEY" > "$key"
+          chmod 600 "$key"
+          python3 plugin.py sign --repository "$SOHA_REPOSITORY_URL" \
+            --commit "$SOHA_RELEASE_COMMIT" --private-key "$key"
+      - name: Verify the downloaded release
+        env:
+          SOHA_PLUGIN_PUBLIC_KEY: ${{ secrets.SOHA_PLUGIN_PUBLIC_KEY }}
+        run: |
+          test -n "$SOHA_PLUGIN_PUBLIC_KEY"
+          key="$RUNNER_TEMP/soha-plugin-trusted.pem"
+          printf '%s\n' "$SOHA_PLUGIN_PUBLIC_KEY" > "$key"
+          python3 plugin.py verify --repository "$SOHA_REPOSITORY_URL" \
+            --commit "$SOHA_RELEASE_COMMIT" --trusted-key "$key"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soha-plugin-release
+          path: release/
+          if-no-files-found: error
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" release/* --generate-notes

@@ -1,0 +1,3 @@
+# Release CI templates
+
+Choose one provider and copy its file into the author repository root (`.github/workflows/release.yml`, `.gitea/workflows/release.yml`, or `.gitlab-ci.yml`). Configure `SOHA_PLUGIN_PRIVATE_KEY` and `SOHA_PLUGIN_PUBLIC_KEY` as protected secrets, and set `SOHA_REPOSITORY_URL` when the provider cannot derive the canonical lowercase HTTPS URL. Build and commit the manifest locally before tagging; the workflow reproduces every declared platform, requires the committed manifest to match byte-for-byte, creates an Ed25519 attestation for the tag commit, and verifies it with the independent public key.

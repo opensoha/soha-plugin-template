@@ -1,0 +1,10 @@
+{
+  "name": "soha-plugin-desktop-bundled",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node src/main.mjs --check"
+  }
+}

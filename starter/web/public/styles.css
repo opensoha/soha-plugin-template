@@ -1,0 +1,46 @@
+:root {
+  font: 1rem/1.5 system-ui, sans-serif;
+  color-scheme: light dark;
+  --soha-color-primary: #2f6fed;
+  --soha-color-background: Canvas;
+  --soha-color-text: CanvasText;
+  --soha-radius-md: 0.5rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--soha-color-background);
+  color: var(--soha-color-text);
+}
+
+main {
+  max-inline-size: 40rem;
+  padding: 1.25rem;
+}
+
+h1 {
+  margin-block: 0 1rem;
+  font-size: 1.25rem;
+}
+
+button {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid var(--soha-color-primary);
+  border-radius: var(--soha-radius-md);
+  background: var(--soha-color-primary);
+  color: white;
+}
+
+button[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: wait;
+}

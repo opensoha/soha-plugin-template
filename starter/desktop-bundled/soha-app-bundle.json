@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "soha-app-bundle/v1",
+  "pluginId": "example.my-plugin",
+  "version": "0.1.0",
+  "bundleMode": "packaged",
+  "targets": ["macos", "windows", "linux"],
+  "platforms": {
+    "macos": ["arm64", "amd64"],
+    "windows": ["amd64"],
+    "linux": ["amd64"]
+  },
+  "signing": {
+    "macos": ["codesign", "notarization"],
+    "windows": ["authenticode"],
+    "linux": []
+  }
+}
