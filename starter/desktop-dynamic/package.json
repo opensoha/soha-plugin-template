@@ -1,0 +1,10 @@
+{
+  "name": "soha-plugin-desktop-dynamic",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/main.mjs",
+    "check": "node src/main.mjs --check"
+  }
+}

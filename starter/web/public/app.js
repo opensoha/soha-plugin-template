@@ -24,22 +24,39 @@ const root = document.documentElement;
 const heading = document.querySelector("#heading");
 const button = document.querySelector("#probe");
 const status = document.querySelector("#status");
+const allowedActions = new Set(["demo.ping"]);
 let state = "ready";
 
 function render() {
-  const copy = messages[root.lang];
+  const copy = messages[root.lang] ?? messages[(root.lang || "").startsWith("zh") ? "zh-CN" : "en-US"];
   document.title = copy.title;
   heading.textContent = copy.title;
   button.textContent = copy.button;
   status.textContent = copy[state];
 }
 
+function cssTokenName(name) {
+  if (name.startsWith("--")) return name;
+  return `--soha-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+}
+
+function syncContext({ theme, locale, palette, tokens }) {
+  if (theme) root.dataset.theme = theme;
+  if (locale) root.lang = locale;
+  if (palette && typeof palette === "string") root.dataset.palette = palette;
+  const values = tokens && typeof tokens === "object" ? tokens : {};
+  for (const [name, value] of Object.entries(values)) {
+    if (typeof value === "string" || typeof value === "number") {
+      root.style.setProperty(cssTokenName(name), String(value));
+    }
+  }
+}
+
 function connect() {
   return connectPlugin({
     ...identity,
-    onContext({ theme, locale }) {
-      root.dataset.theme = theme;
-      root.lang = locale;
+    onContext(context) {
+      syncContext(context);
       button.disabled = false;
       render();
     },
@@ -57,9 +74,15 @@ try {
 if (bridge) {
   button.addEventListener("click", async () => {
     if (button.getAttribute("aria-disabled") === "true") return;
+    const action = button.dataset.action ?? "demo.ping";
+    if (!allowedActions.has(action)) {
+      state = "failure";
+      render();
+      return;
+    }
     button.setAttribute("aria-disabled", "true");
     try {
-      await bridge.invokePluginAction("demo.ping", {});
+      await bridge.invokePluginAction(action, {});
       state = "success";
     } catch {
       state = "failure";

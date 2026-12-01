@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "plugin-web-hot-mount/v1",
+  "entry": "./index.html",
+  "mount": "replace",
+  "actions": ["demo.ping"],
+  "context": ["theme", "locale", "palette", "tokens"]
+}

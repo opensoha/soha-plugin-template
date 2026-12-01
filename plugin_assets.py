@@ -19,7 +19,7 @@ def assets_path(root, path, writing):
     if directory.exists() and not directory.is_dir():
         raise ValueError("Release assets need a directory")
     if writing:
-        sources = (root / name for name in (".git", "backend", "web", "schemas", "starter"))
+        sources = (root / name for name in (".git", "backend", "web", "desktop", "schemas", "starter"))
         if root.is_relative_to(directory) or any(directory.is_relative_to(source.resolve()) for source in sources):
             raise ValueError("Use a release asset directory outside the source directories")
     return directory

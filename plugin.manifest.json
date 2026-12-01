@@ -6,6 +6,11 @@
   "type": "skill-pack",
   "description": "Describe the plugin and the extensions it registers.",
   "runtime": { "mode": "manifest-only" },
+  "capabilities": {
+    "skills": ["my-skill-pack"],
+    "mcpPresets": ["my-mcp-preset"],
+    "dshHooks": ["my-activate-hook"]
+  },
   "extensionPoints": {
     "ai": {
       "skillPacks": [{ "id": "my-skill-pack", "label": "My Soha Plugin" }]

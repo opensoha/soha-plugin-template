@@ -1,0 +1,41 @@
+stages: [release]
+
+release:build-and-attest:
+  stage: release
+  image: golang:1.27
+  variables:
+    SOHA_REPOSITORY_URL: "${CI_PROJECT_URL}"
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends nodejs npm openssl git python3-venv
+    - python3 -m venv .venv
+    - . .venv/bin/activate
+    - python3 -m pip install -r requirements.txt
+  script:
+    - |
+      set -eu
+      if [ -f backend/go.mod ]; then (cd backend && GOWORK=off go mod download); fi
+      if [ -f web/package.json ]; then (cd web && npm ci --ignore-scripts); fi
+      args=""
+      if [ -d backend ]; then args="$args --platform linux/amd64 --platform linux/arm64 --platform darwin/arm64 --platform windows/amd64"; fi
+      if [ -d desktop ]; then args="$args --desktop-platform macos/arm64 --desktop-platform windows/amd64 --desktop-platform linux/amd64"; fi
+      python3 plugin.py build $args
+      if ! git diff --exit-code -- plugin.manifest.json; then
+        echo "plugin.manifest.json is stale; build and commit it before tagging this release" >&2
+        exit 1
+      fi
+      commit=$(git rev-parse HEAD)
+      test -n "${SOHA_PLUGIN_PRIVATE_KEY:?missing CI variable}"
+      key="$CI_PROJECT_DIR/../soha-plugin-private.pem"
+      printf '%s\n' "$SOHA_PLUGIN_PRIVATE_KEY" > "$key"
+      chmod 600 "$key"
+      python3 plugin.py sign --repository "$SOHA_REPOSITORY_URL" --commit "$commit" --private-key "$key"
+      test -n "${SOHA_PLUGIN_PUBLIC_KEY:?missing CI variable}"
+      trusted="$CI_PROJECT_DIR/../soha-plugin-trusted.pem"
+      printf '%s\n' "$SOHA_PLUGIN_PUBLIC_KEY" > "$trusted"
+      python3 plugin.py verify --repository "$SOHA_REPOSITORY_URL" --commit "$commit" --trusted-key "$trusted"
+  artifacts:
+    paths: [release/]
+    expire_in: 30 days
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "web"
